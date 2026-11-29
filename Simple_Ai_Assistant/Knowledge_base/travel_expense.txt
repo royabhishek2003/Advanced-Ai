@@ -1,0 +1,6 @@
+Employees should obtain approval before booking business travel.
+Eligible expenses may include transport, accommodation, and business meals.
+Employees must submit expense claims with the required receipts.
+Claims should include the amount, date, vendor, and business purpose.
+Finance reviews claims for accuracy and policy compliance.
+Unauthorized expenses may be rejected according to company policy.

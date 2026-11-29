@@ -1,0 +1,6 @@
+Root Cause Analysis identifies why an incident or problem occurred.
+The Five Whys technique repeatedly asks why a failure happened.
+Investigators collect evidence and create an incident timeline.
+Teams identify contributing factors and validate possible root causes.
+Corrective actions should address the underlying causes.
+Each action needs an owner, deadline, and effectiveness check.

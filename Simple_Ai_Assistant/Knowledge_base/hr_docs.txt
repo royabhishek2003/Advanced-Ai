@@ -1,0 +1,6 @@
+HR documents maintain records of employee information and decisions.
+Common documents include offer letters, employment agreements,
+onboarding checklists, performance reviews, and policy acknowledgements.
+Documents must have clear owners, approval dates, and version numbers.
+Confidential employee records should have restricted access.
+Records must be retained and disposed of according to company policy.

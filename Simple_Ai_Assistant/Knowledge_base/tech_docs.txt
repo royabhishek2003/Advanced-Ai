@@ -1,0 +1,6 @@
+Technical documentation explains how software systems operate.
+It includes installation guides, API references, and troubleshooting guides.
+Runbooks describe steps for handling operational problems.
+Documentation should include prerequisites and expected results.
+Sensitive credentials must never be stored in public documentation.
+Documents should be updated whenever systems or procedures change.
