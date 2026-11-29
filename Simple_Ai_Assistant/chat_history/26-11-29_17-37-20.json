@@ -1,0 +1,60 @@
+{
+  "title": "Hello",
+  "updated": "26-11-29_17-39-37",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Hello"
+    },
+    {
+      "role": "assistant",
+      "content": "Hello! How can I assist you today? \ud83d\ude0a"
+    },
+    {
+      "role": "user",
+      "content": "what is the weather of city wehere i live"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "id": "call_gy1l4xo6",
+          "type": "function",
+          "function": {
+            "name": "get_user_city",
+            "arguments": "{}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_gy1l4xo6",
+      "content": "Banglore"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "id": "call_tovns17x",
+          "type": "function",
+          "function": {
+            "name": "get_city_weather",
+            "arguments": "{\"city\":\"Bangalore\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_tovns17x",
+      "content": "Bangalore: \u2601\ufe0f  +24\u00b0C\n"
+    },
+    {
+      "role": "assistant",
+      "content": "The weather in Bangalore is currently \u2601\ufe0f +24\u00b0C. Enjoy your day! \ud83d\ude0a"
+    }
+  ]
+}

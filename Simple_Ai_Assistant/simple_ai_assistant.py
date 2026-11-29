@@ -1,6 +1,6 @@
 
 from types import SimpleNamespace
-
+from memory import list_chat, load_data, save_file
 from openai import OpenAI
 from dotenv import load_dotenv
 from tools import TOOLS, run_tool
@@ -88,9 +88,9 @@ def build_tool_call_payload(tool_calls):
     return payload
     
 
-message =[]
+messages =[]
 MAX_STEPS=5 # max number of rounds for one user question 
-message.append({
+SYSTEM_MESSAGE={
     "role":"system",
     "content": """
     You are Olla, a friendly and helpful AI assistant.
@@ -138,27 +138,102 @@ message.append({
       even if you think you already know the answer.
 
     """
-})
+}
+messages.append(SYSTEM_MESSAGE)
+chat_file_path=None 
 
+
+# Before starting the chat , offer the user to resume the last message 
+
+existing_chat= list_chat()
+
+if existing_chat:
+    last_chat=existing_chat[0]
+    answer = input(
+        f'Continue your last chat "{last_chat["title"]}"? (y/n): '
+    ).strip().lower()
+
+    if answer == "y":
+        data= load_data(last_chat["path"])
+        if data is not None:
+            messages= [SYSTEM_MESSAGE] + data["messages"]
+            chat_file_path= last_chat["path"]
+            print(f'Resumed: {last_chat["title"]} ({last_chat["count"]}) messages')
+    
+    
+    
+# print the chats 
+def show_chats(chats):
+    chat_number=1
+    for chat in chats:
+        title= chat["title"]
+        count= chat["count"]
+        updated= chat["updated"]
+        
+        print(f"{chat_number}. {title} - {count} Messages (Last Updated: {updated})")
+        chat_number +=1
 
 while True:
     try:
         prompt = input("Abhishek 😎: ")
         if prompt.lower() in ["exit","quit","end","bye","goodbye"]:
             break
-        message.append({
+        
+        # now user can give now commands like /new , /chats, /resume
+        
+        command= prompt.strip().lower()
+        
+        if command == "/new":
+            messages= [SYSTEM_MESSAGE]
+            chat_file_path=None
+            print(f"Started a new chat. The Old one is still saved in disk.")
+            continue
+        
+        if command == "/chats":
+            chats= list_chat()
+            if chats:
+                show_chats(chats)
+            else:
+                print("No previous chats found")
+            continue
+        
+        if command == "/resume":
+            chats= list_chat()
+            if not chats:
+                print("No chats to resume")
+                continue
+            show_chats(chats)
+            choice = input("Enter the chat number to resume (press Enter to cancel)")
+            choice= choice.strip()
+            if not choice:
+                print("cancelled Thankyu!")
+                continue
+            if not choice.isdigit() or not 1<=int(choice)<=len(chats):
+                print("Cancelled. Invalid Choice ")
+                continue
+            picked_chat= chats[int(choice) -1]
+            data= load_data(picked_chat["path"])
+            if data is  None:
+                print("That chat could not be loaded ")
+                continue
+            messages= [SYSTEM_MESSAGE] + data["messages"]
+            chat_file_path= picked_chat["path"]
+            print(f'Resumed: {picked_chat["title"]} ({picked_chat["count"]}) messages')
+            continue
+            
+        messages.append({
             "role":"user",
             "content":prompt
         })
         
          # chained tool calling 
         for step in range(MAX_STEPS) :
-            full_response, tool_calls = stream_chat(message)
+            full_response, tool_calls = stream_chat(messages)
            
             if not tool_calls:
                 break
             log(f"{step+1}:  Model requested {len(tool_calls)} tool calls")
-            message.append({
+            messages.append({
                 "role":"assistant",
                 "content":full_response,
                 "tool_calls":build_tool_call_payload(tool_calls)
@@ -167,7 +242,7 @@ while True:
             # Iterate over all tool calls 
             for tool_call in tool_calls:
                 result= run_tool(tool_call)
-                message.append({
+                messages.append({
                         "role":"tool",
                         "tool_call_id":tool_call.id,
                         "content":str(result)
@@ -175,12 +250,14 @@ while True:
         else:
             # Ran out of steps: The model never gave the final answer 
             fallback= "soory , i could not finish this within steps limit."
-            print("Assistant: ", fallback)
+            print("assistant: ", fallback)
+            chat_file_path= save_file(chat_file_path, messages[1:])
             continue
-        message.append({
-            "role":"Assistant",
+        messages.append({
+            "role":"assistant",
             "content":full_response
         })
+        chat_file_path= save_file(chat_file_path, messages[1:])
         
                        
     except Exception as e:
