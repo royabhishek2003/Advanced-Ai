@@ -1,0 +1,51 @@
+import asyncio
+from fastmcp import Client
+from pathlib import Path
+
+Server_Path= "mcp_servers/utilityServer.py"
+Weather_Server_Path= "mcp_servers/weatherServer.py"
+
+
+def result_to_text(result):
+    parts=[]
+    for item in result.content:
+        if item.type == "text":
+            parts.append(item.text)
+    
+    return "/n".join(parts).strip()
+
+
+async def main():
+    async with Client(Path(Server_Path)) as client:
+        tools= await client.list_tools()
+        print(f"{Server_Path} has {len(tools)} tools")
+        for tool in tools:
+            print("tool name " ,tool.name)
+            print("tool Description ", tool.description)
+            print("tool input ",tool.input_schema)
+
+            result= await client.call_tool(tool.name)
+            print("Result:   ", result_to_text(result))
+            print()
+            
+            
+
+
+async def main2():
+    async with Client(Path(Weather_Server_Path)) as client:
+        tools= await client.list_tools()
+        print(f"{Weather_Server_Path} has {len(tools)} tools")
+        for tool in tools:
+            print("tool name " ,tool.name)
+            print("tool Description ", tool.description)
+            print("tool input ",tool.input_schema)
+
+            result= await client.call_tool(tool.name, {"city":"Delhi"})
+            print("Result:   ", result_to_text(result))
+            print()
+        
+        
+        
+asyncio.run(main2())
+            
+        
