@@ -16,22 +16,29 @@ def get_city_weather(city):
 def get_user_city():
     return "Banglore"
 
-def search_knowledge_base(query):
-    result= search(query,top_k=2)
-    log(f"Knowledge Base Seearch {query}")
+def search_knowledge_base(query: str):
+
+    result = search(query, top_k=2)
+
+    print(f"Knowledge Base Search: {query}")
+
     for r in result:
-        print(f" {r["score"]:.2f} - {r["source"]} #{r["chunk_id"]}")
-    
-    blocks=[]
+        print(
+            f"{r['score']:.2f} - {r['filename']} #{r['chunkid']}"
+        )
+
+    blocks = []
+
     for r in result:
-        sourceFileName= r["source"]
-        chunk_id= r["chunk_id"]
-        chunk_text= r["text"]
-        
-        header= f"[{sourceFileName} #{chunk_id}]"
-        block= f"{header}\n{chunk_text}"
+        sourceFileName = r["filename"]
+        chunk_id = r["chunkid"]
+        chunk_text = r["text"]
+
+        header = f"[{sourceFileName} #{chunk_id}]"
+        block = f"{header}\n{chunk_text}"
+
         blocks.append(block)
-    
+
     return "\n\n".join(blocks)
 
     
