@@ -17,8 +17,6 @@ def result_to_text(result):
 
 
 async def main():
-    print("Server path:", Knowledge_Base_Server)
-    print("File exists:", Path(Knowledge_Base_Server).exists())
     async with Client(Path(Knowledge_Base_Server)) as client:
         tools= await client.list_tools()
         print(f"{Knowledge_Base_Server} has {len(tools)} tools")

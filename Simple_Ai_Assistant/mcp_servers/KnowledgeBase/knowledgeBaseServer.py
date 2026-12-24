@@ -9,7 +9,7 @@ logger = logging.getLogger(__name__)
 
 @mcp.tool()
 def search_knowledge_base(query: str):
-
+    """Searches the Zorvex Technologies company knowledge base, including leave, medical, HR, reports, and travel expense policies. Use this tool whenever the user asks a question about company policies or internal company information. Returns the most relevant passages along with their source filenames."""
     result = search(query, top_k=2)
 
     logger.info(f"Knowledge Base Search: {query}")
@@ -18,7 +18,6 @@ def search_knowledge_base(query: str):
         logger.info(
             f"{r['score']:.2f} - {r['filename']} #{r['chunkid']}"
         )
-
     blocks = []
 
     for r in result:
