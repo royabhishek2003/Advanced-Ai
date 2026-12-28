@@ -3,7 +3,7 @@ from fastmcp import FastMCP
 import requests
 mcp= FastMCP("Weather Server")
 
-@mcp.tool()  # is returning a decorator which is capabele for maitaining the standard way to maintain a mcp server 
+@mcp.tool()  # is returning a decorator which is capable of maintaining the standard way to maintain an mcp server 
 
 def get_city_weather(city):
     """Returns the current weather of a given city """
@@ -15,4 +15,4 @@ def get_city_weather(city):
 
 mcp.run(show_banner= False)
 
-# Mcp tool that we have defined is acalled only by the mcp Client 
+# MCP tool that we have defined is called only by the MCP Client 

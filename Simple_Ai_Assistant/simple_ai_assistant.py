@@ -6,7 +6,8 @@ from dotenv import load_dotenv
 from tools import TOOLS, run_tool
 import os 
 from utilities.utilities import log 
-load_dotenv() # now it loads all key pair value in dotenv in process environment 
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+load_dotenv(os.path.join(BASE_DIR, ".env")) # now it loads all key pair value in dotenv in process environment 
 
 client = OpenAI(
     base_url=os.getenv("base_url"),
@@ -34,7 +35,7 @@ def stream_chat(history):
             if delta.content:
                 if not printed:
                     printed=True
-                    print("Assistnt🤖: ", end="", flush=True)
+                    print("Assistant🤖: ", end="", flush=True)
                 piece = delta.content
                 if piece:
                     print(piece, end="", flush=True)
@@ -55,7 +56,7 @@ def stream_chat(history):
                 if tc.function and tc.function.arguments:
                     obj.function.arguments += tc.function.arguments
     except KeyboardInterrupt:
-        print("\n Stoped by you! ")
+        print("\n Stopped by you! ")
         calls={}
     # list that contains all the toolcall object stores all tool_call llm requested in correct sequence 
     tool_calls=[]
@@ -64,14 +65,14 @@ def stream_chat(history):
         tool_calls.append(calls[key]) 
     
     if printed:
-        print()   # move to the next line after assiatnt message 
+        print()   # move to the next line after assistant message 
     return full_response, tool_calls 
 
     
 
 def build_tool_call_payload(tool_calls):
     """"
-    covert our tool_calls array into dict format that the api expects inside an assiatnt message 
+    convert our tool_calls array into dict format that the api expects inside an assistant message 
     """
     payload=[]
     for tool_call in tool_calls:
@@ -176,12 +177,11 @@ def show_chats(chats):
 while True:
     try:
         prompt = input("Abhishek 😎: ")
-        if prompt.lower() in ["exit","quit","end","bye","goodbye"]:
+        command = prompt.strip().lower()
+        if command in ["exit","quit","end","bye","goodbye"]:
             break
         
         # now user can give now commands like /new , /chats, /resume
-        
-        command= prompt.strip().lower()
         
         if command == "/new":
             messages= [SYSTEM_MESSAGE]
@@ -206,7 +206,7 @@ while True:
             choice = input("Enter the chat number to resume (press Enter to cancel)")
             choice= choice.strip()
             if not choice:
-                print("cancelled Thankyu!")
+                print("Cancelled. Thank you!")
                 continue
             if not choice.isdigit() or not 1<=int(choice)<=len(chats):
                 print("Cancelled. Invalid Choice ")
@@ -249,8 +249,8 @@ while True:
                     })        
         else:
             # Ran out of steps: The model never gave the final answer 
-            fallback= "soory , i could not finish this within steps limit."
-            print("assistant: ", fallback)
+            fallback= "Sorry, I could not finish this within the steps limit."
+            print("Assistant: ", fallback)
             chat_file_path= save_file(chat_file_path, messages[1:])
             continue
         messages.append({

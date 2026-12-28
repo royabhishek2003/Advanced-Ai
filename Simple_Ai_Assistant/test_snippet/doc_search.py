@@ -4,7 +4,7 @@ from openai import OpenAI
 from dotenv import load_dotenv
 import os 
 load_dotenv() # now it loads all key pair value in dotenv in process environment
-from sementic_search_test import  get_embedding, cosine_similarity
+from semantic_search_test import get_embedding, cosine_similarity
 
 client = OpenAI(
     base_url=os.getenv("base_url"),
@@ -66,7 +66,7 @@ def test(query, documents, top_k=3):
     results= search(query, documents, top_k)
     
     for r in results:
-        print(f"Score: {r["score"]:.2f} \nfileName: {r["filename"]}\n length of text of document: {r["length"]}\n\n\n")
+        print(f"Score: {r['score']:.2f} \nfileName: {r['filename']}\n length of text of document: {r['length']}\n\n\n")
         
         
 
@@ -75,7 +75,7 @@ documents= add_embeddings(documents)
 
 print(f"We have Embedded {len(documents)} documents")
 
-query="what are the medical police of this company "
+query="what is the medical policy of this company "
 
 test(query, documents, 3)
 
@@ -83,10 +83,10 @@ test(query, documents, 3)
 # load_documents() -> everytime we start our server our agent knowledge base is loaded everytime 
 # we already load our document and store in json format in any file 
 
-# problem 2 -> when chunking is not done and we send (context + uerquery) to LLM then context is very large cause
+# problem 2 -> when chunking is not done and we send (context + user query) to LLM then context is very large cause
 # it is text of whole document so context window may exceeds to the llm  
 
-# problem 3 -> irrelevent question jiska knowledge base se koi lena dena nhi hai 
+# problem 3 -> irrelevant question jiska knowledge base se koi lena dena nhi hai 
 # us query ke liye bhi top K documents bhej de rhe hai llm ko 
 
 

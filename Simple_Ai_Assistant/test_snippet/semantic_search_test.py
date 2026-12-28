@@ -28,7 +28,7 @@ def cosine_similarity(A,B):
     return dot_prod/(norm_a*norm_b)
 
 text1="Python is a programming language "
-text2="Python is a very easy and good programing language "
+text2="Python is a very easy and good programming language "
 text3="I love to Eat Apple Every morning"
 
 

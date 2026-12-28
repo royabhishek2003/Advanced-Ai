@@ -4,9 +4,11 @@ import json
 from datetime import datetime
 from dotenv import load_dotenv
 
-load_dotenv()
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+load_dotenv(os.path.join(BASE_DIR, ".env"))
 
-CHAT_FOLDER = os.getenv("CHAT_FOLDER")
+_chat_folder = os.getenv("CHAT_FOLDER") or "chat_history"
+CHAT_FOLDER = _chat_folder if os.path.isabs(_chat_folder) else os.path.join(BASE_DIR, _chat_folder)
 
 
 def save_file(path, messages):

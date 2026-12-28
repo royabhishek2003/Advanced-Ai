@@ -14,7 +14,7 @@ def get_city_weather(city):
     
     
 def get_user_city():
-    return "Banglore"
+    return "Bangalore"
 
 def search_knowledge_base(query: str):
 
@@ -51,7 +51,7 @@ TOOLS = [
         "type":"function",
         "function":{
             "name":"get_current_time",
-            "description":"Returns the current date and time as formated string ",
+            "description":"Returns the current date and time as a formatted string",
             "parameters":{
                 "type":"object",
                 "properties":{}
@@ -123,9 +123,9 @@ def run_tool(tool_call):
     fn_name=tool_call.function.name
     fn_args=json.loads(tool_call.function.arguments or "{}")
                 
-    fn= FUNCTIONNAME_TO_FUNCTIONMAP[fn_name]
-    if(fn is None):
-        result = f"Error: Unknown tool '{fn_name}'"
+    fn = FUNCTIONNAME_TO_FUNCTIONMAP.get(fn_name)
+    if fn is None:
+        return f"Error: Unknown tool '{fn_name}'"
         
     try:
         log(f"{fn_name}({fn_args})")

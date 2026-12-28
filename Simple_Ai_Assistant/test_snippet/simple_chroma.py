@@ -39,7 +39,7 @@ for d in documents:
     embeddings.append(embedding)
     
 
-# now chroma db will use consine similarity by default it use l2(eucledian distance)
+# now chroma db will use cosine similarity by default it uses l2 (euclidean distance)
 zorvex_collection = chroma.get_or_create_collection(
     name="zorvex_techhonology",
     configuration={
@@ -55,7 +55,7 @@ zorvex_collection.upsert(
     embeddings=embeddings
 )
 
-query="when is the production deployement allowed?"
+query="when is the production deployment allowed?"
 query_embedding= get_embedding(query)
 
 results = zorvex_collection.query(

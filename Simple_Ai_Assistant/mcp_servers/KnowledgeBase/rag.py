@@ -4,7 +4,8 @@ import numpy
 from openai import OpenAI
 from dotenv import load_dotenv
 import os 
-load_dotenv() # now it loads all key pair value in dotenv in process environment
+BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+load_dotenv(os.path.join(BASE_DIR, ".env")) # now it loads all key pair value in dotenv in process environment
 
 logger= logging.getLogger(__name__)
 client = OpenAI(
@@ -14,14 +15,20 @@ client = OpenAI(
     max_retries=0,
 )
 
-EMBED_MODEL= os.getenv("EMBED_MODEL")
-KB_FOLDER= os.getenv("KB_FOLDER")
-VECTOR_STORE_FILE= os.getenv("VECTOR_STORE_FILE")
+EMBED_MODEL = os.getenv("EMBED_MODEL") or "nomic-embed-text"
+_kb_folder = os.getenv("KB_FOLDER") or "Knowledge_base"
+KB_FOLDER = _kb_folder if os.path.isabs(_kb_folder) else os.path.join(BASE_DIR, _kb_folder)
+_vector_store_file = os.getenv("VECTOR_STORE_FILE") or "Knowledge_base/vector_store.json"
+VECTOR_STORE_FILE = (
+    _vector_store_file
+    if os.path.isabs(_vector_store_file)
+    else os.path.join(BASE_DIR, _vector_store_file)
+)
 
 
 def get_embedding(text):
     response = client.embeddings.create(
-    model="nomic-embed-text",
+    model=EMBED_MODEL,
     input=text
     )
     return response.data[0].embedding
@@ -37,7 +44,7 @@ def cosine_similarity(A,B):
 # Load the documents 
 def load_documents(folder= KB_FOLDER):
     documents=[]
-    for filename in sorted(os.listdir(KB_FOLDER)):
+    for filename in sorted(os.listdir(folder)):
         if not filename.endswith(".txt"):
             continue
         path= os.path.join(folder,filename)
@@ -128,4 +135,4 @@ def search(query, top_k=3):
 
 
 
-# we copare query embedding with every chunks which is slow if we have millions of chunks 
+# we compare query embedding with every chunk which is slow if we have millions of chunks 

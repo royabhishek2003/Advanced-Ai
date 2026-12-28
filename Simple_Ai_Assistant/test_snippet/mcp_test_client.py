@@ -4,7 +4,7 @@ from pathlib import Path
 
 Server_Path= "mcp_servers/utilityServer.py"
 Weather_Server_Path= "mcp_servers/weatherServer.py"
-Knowledge_Base_Server= "mcp_servers/KnowledgeBase/KnowledgeBaseServer.py"
+Knowledge_Base_Server= "mcp_servers/KnowledgeBase/knowledgeBaseServer.py"
 
 
 def result_to_text(result):
