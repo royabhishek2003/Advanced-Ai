@@ -58,9 +58,9 @@ def start():
     _loop= asyncio.new_event_loop()
     threading.Thread(target= _loop.run_forever, daemon=True).start()
 
-    _client= asyncio.run(_connect())
-
-    for tool in asyncio.run(_client.list_tools()):
+    _client= _run(_connect())
+    tools = _run(_client.list_tools())
+    for tool in tools:
         TOOLS.append(_to_openai_format(tool))
         NAMES.add(tool.name)
 
@@ -73,9 +73,9 @@ def run_tool(tool_call):
     try:
         arguments= json.loads(tool_call.function.arguments or "{}")
         log(f"{name}({arguments}) [via MCP]")
-        result= asyncio.run(_client.call_tool(name, arguments))
+        result= _run(_client.call_tool(name, arguments))
         text= _result_to_text(result)
-        if text.is_error:
+        if result.is_error:
             log(f"Error from {name}: {text}")
             text= f"Error while running {name}: {text}"
 
