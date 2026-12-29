@@ -1,20 +1,29 @@
 
+import atexit
 from types import SimpleNamespace
 from memory import list_chat, load_data, save_file
 from openai import OpenAI
 from dotenv import load_dotenv
-from tools import TOOLS, run_tool
+from tools import TOOLS as LOCAL_TOOLS, run_tool as run_local_tool
 import os 
 from utilities.utilities import log 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 load_dotenv(os.path.join(BASE_DIR, ".env")) # now it loads all key pair value in dotenv in process environment 
-
+import mcp_client
 client = OpenAI(
     base_url=os.getenv("base_url"),
     api_key=os.getenv("api_key"),
     # timeout=300.0,
     max_retries=0,
 )
+
+# connect to mcp server and make sure it stops when the programme exits 
+mcp_client.start()
+
+atexit.register(mcp_client.stop)
+
+TOOLS= LOCAL_TOOLS + mcp_client.TOOLS 
+
 
 def stream_chat(history):
     stream = client.chat.completions.create(
@@ -88,6 +97,14 @@ def build_tool_call_payload(tool_calls):
     
     return payload
     
+
+# The router decides where should a tool call goes -> local tool call or mcp server 
+def run_tool(tool_call):
+    if tool_call.function.name in mcp_client.NAMES:
+        return mcp_client.run_tool(tool_call)
+    else:
+        return run_local_tool(tool_call)
+
 
 messages =[]
 MAX_STEPS=5 # max number of rounds for one user question 
