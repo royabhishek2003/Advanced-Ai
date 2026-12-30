@@ -10,7 +10,7 @@ def get_city_weather(city):
     result = requests.get(url, timeout=10)
     result.raise_for_status()
     return result.text
-    
+   
     
 def search_knowledge_base(query: str):
 
@@ -37,8 +37,8 @@ def search_knowledge_base(query: str):
 
     return "\n\n".join(blocks)
 
-    
-    
+   
+   
 
 # Tools =[{},{}...]
 
