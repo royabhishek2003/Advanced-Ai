@@ -3,6 +3,7 @@ import requests
 import json 
 from utilities.utilities import log 
 from rag import search
+import long_term_memory as ltm 
 
 
 def get_city_weather(city):
@@ -37,7 +38,10 @@ def search_knowledge_base(query: str):
 
     return "\n\n".join(blocks)
 
-   
+
+def remember_fact(fact):
+    ltm.add_fact(fact)
+    return f"Fact remembered: {fact}"
    
 
 # Tools =[{},{}...]
@@ -77,12 +81,31 @@ TOOLS = [
     }
   }
 }
+,{
+
+  "type": "function",
+  "function": {
+    "name": "remember_fact",
+    "description": "Stores a fact in long-term memory for future reference. Use this tool when the user provides information that should be remembered for later.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "fact": {
+          "type": "string",
+          "description": "The fact to be stored in long-term memory."
+        }
+      },
+      "required": ["fact"]
+    }
+  }
+}
 
 ]
 
 FUNCTIONNAME_TO_FUNCTIONMAP={
     "get_city_weather":get_city_weather,
-    "search_knowledge_base":search_knowledge_base
+    "search_knowledge_base":search_knowledge_base,
+    "remember_fact":remember_fact
 }
 
 
