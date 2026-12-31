@@ -7,6 +7,7 @@ from dotenv import load_dotenv
 from tools import TOOLS as LOCAL_TOOLS, run_tool as run_local_tool
 import os 
 from utilities.utilities import log 
+import long_term_memory as ltm
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 load_dotenv(os.path.join(BASE_DIR, ".env")) # now it loads all key pair value in dotenv in process environment 
 import mcp_client
@@ -16,6 +17,7 @@ client = OpenAI(
     # timeout=300.0,
     max_retries=0,
 )
+
 
 # connect to mcp server and make sure it stops when the programme exits 
 mcp_client.start()
@@ -121,6 +123,8 @@ SYSTEM_MESSAGE={
     - Use tool results to answer the user accurately.
     - If a tool provides the information needed, do not ask
       the user to provide it again.
+    - call remember_fact tool whenever the user provides information that should be remembered for later.
+    - call remember_face once for each fact. Do not call it multiple times for the same fact.
 
     COMPANY KNOWLEDGE BASE (RAG) INSTRUCTIONS:
     - Whenever the user asks anything related to their company,
@@ -159,6 +163,20 @@ SYSTEM_MESSAGE={
 }
 messages.append(SYSTEM_MESSAGE)
 chat_file_path=None 
+
+ltm.init_db()
+
+saved_chats= ltm.list_facts()
+
+if saved_chats:
+    lines=""
+    for row in saved_chats:
+        fact_text= row[1]
+        lines = lines + f"- {fact_text}\n"
+
+    SYSTEM_MESSAGE["content"]+= f"\n\nThe following facts are stored in long-term memory:\n{lines}"
+
+
 
 
 # Before starting the chat , offer the user to resume the last message 
@@ -213,6 +231,17 @@ while True:
             else:
                 print("No previous chats found")
             continue
+        if command == "/memory":
+            facts= ltm.list_facts()
+            print("Facts stored in long-term memory:")
+            if facts:
+                for row in facts:
+                    fact_text= row[1]
+                    print(f"- {fact_text}")
+            else:
+                print("No facts stored in long-term memory.")
+            continue
+        
         
         if command == "/resume":
             chats= list_chat()
