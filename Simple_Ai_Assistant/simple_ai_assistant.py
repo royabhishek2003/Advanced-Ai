@@ -111,8 +111,10 @@ def run_tool(tool_call):
 messages =[]
 MAX_STEPS=5 # max number of rounds for one user question 
 
-SYSTEM_MESSAGE="""
-You are Olla, a friendly and helpful AI assistant.
+SYSTEM_MESSAGE={
+    "role":"system",
+    "content": """
+    You are Olla, a friendly and helpful AI assistant.
 
 ## GENERAL INSTRUCTIONS:
 - Use available tools whenever they are needed to answer the user's request.
@@ -166,6 +168,7 @@ You are Olla, a friendly and helpful AI assistant.
 - Always follow the memory management instructions when appropriate.
 - Always use the exact tool names and required argument schemas provided by the available tools.
 """
+}
 
 messages.append(SYSTEM_MESSAGE)
 chat_file_path=None 
